@@ -1,3 +1,4 @@
+// File header comment for round-trip testing
 module RoundTripTest {
 	yang-version 1;
 	namespace
@@ -15,6 +16,7 @@ module RoundTripTest {
 
 	reference "RFC0000";
 
+	// Revision history
 	revision 2025-01-15 {
 		description "Initial revision for round-trip testing.";
 		reference "Internal reference";
@@ -27,6 +29,7 @@ module RoundTripTest {
 		description "A percentage value";
 	}
 
+	// Main system configuration
 	container system {
 		description "Main system container";
 
@@ -44,6 +47,7 @@ module RoundTripTest {
 			max-elements "3";
 		}
 
+		// Logging subsystem
 		container logging {
 			leaf enabled {
 				type boolean;
@@ -63,7 +67,7 @@ module RoundTripTest {
 		}
 
 		list interface {
-			key "name";
+			key "name"; // primary key
 
 			leaf name {
 				type string;
@@ -79,11 +83,12 @@ module RoundTripTest {
 					enum up;
 					enum down;
 				}
-				config "false";
+				config "false"; // read-only
 			}
 		}
 	}
 
+	// Reusable address grouping
 	grouping address-group {
 		leaf address {
 			type string;
