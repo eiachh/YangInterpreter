@@ -25,4 +25,28 @@ module SingleLineCommentCorrect {
 		type string;
 		description "See http://example.com for details";
 	}
+
+	// Multiline string with // on the opening quote line
+	leaf multilineCommentOnOpening {
+		type string;
+		description "first line has // slashes
+		middle line is clean
+		last line is clean";
+	}
+
+	// Multiline string with // on a middle line
+	leaf multilineCommentOnMiddle {
+		type string;
+		description "first line is clean
+		middle line has // slashes
+		last line is clean";
+	}
+
+	// Multiline string with // comment after closing quote
+	leaf multilineCommentAfterClosing {
+		type string;
+		description "first line is clean
+		middle line is clean
+		last line is clean"; // comment after closing quote
+	}
 }

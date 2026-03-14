@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using System;
 using YangInterpreter;
 using System.Linq;
 
@@ -100,8 +101,45 @@ namespace InterpreterNUnitTester
         {
             // If the file parsed at all, the top-level // comment was stripped successfully.
             // The module should have the expected number of direct children:
-            // yang-version, namespace, prefix, description, leaf(testLeaf), container(testContainer), leaf(urlLeaf)
-            Assert.AreEqual(7, InterpreterCorrect.Root.Elements().Count());
+            // yang-version, namespace, prefix, description, leaf(testLeaf), container(testContainer),
+            // leaf(urlLeaf), leaf(multilineCommentOnOpening), leaf(multilineCommentOnMiddle), leaf(multilineCommentAfterClosing)
+            Assert.AreEqual(10, InterpreterCorrect.Root.Elements().Count());
+        }
+
+        /// <summary>
+        /// Verifies that // on the opening line of a multiline quoted string is preserved as string content.
+        /// </summary>
+        [Test]
+        public void MultilineString_CommentOnOpeningLineIsPreserved()
+        {
+            var leaf = InterpreterCorrect.Root.Descendants("leaf").First(l => l.Argument == "multilineCommentOnOpening");
+            var desc = leaf.Elements("description").Single();
+            var NL = Environment.NewLine;
+            Assert.AreEqual($"first line has // slashes{NL}middle line is clean{NL}last line is clean", desc.Argument);
+        }
+
+        /// <summary>
+        /// Verifies that // on a middle line of a multiline quoted string is preserved as string content.
+        /// </summary>
+        [Test]
+        public void MultilineString_CommentOnMiddleLineIsPreserved()
+        {
+            var leaf = InterpreterCorrect.Root.Descendants("leaf").First(l => l.Argument == "multilineCommentOnMiddle");
+            var desc = leaf.Elements("description").Single();
+            var NL = Environment.NewLine;
+            Assert.AreEqual($"first line is clean{NL}middle line has // slashes{NL}last line is clean", desc.Argument);
+        }
+
+        /// <summary>
+        /// Verifies that // after the closing quote of a multiline string is stripped as a comment.
+        /// </summary>
+        [Test]
+        public void MultilineString_CommentAfterClosingQuoteIsStripped()
+        {
+            var leaf = InterpreterCorrect.Root.Descendants("leaf").First(l => l.Argument == "multilineCommentAfterClosing");
+            var desc = leaf.Elements("description").Single();
+            var NL = Environment.NewLine;
+            Assert.AreEqual($"first line is clean{NL}middle line is clean{NL}last line is clean", desc.Argument);
         }
 
         /// <summary>

@@ -48,12 +48,13 @@ namespace YangInterpreter.Interpreter
                 // Strip single-line comments (//) outside of quoted strings.
                 // StripSingleLineComment is quote-aware so it won't strip // inside "..." or '...'.
                 // When we are in the middle of a multiline quoted value (PreviousToken != null with an
-                // active quote), the line content is inside a quote that started on a prior line, so we
-                // must not strip in that case as the method cannot see the opening quote.
+                // active quote), the line content may be entirely inside a quote that started on a prior
+                // line. We use StripMultilineAwareComment to handle this: it finds the closing quote
+                // first, then strips any // comment that appears after it.
                 bool inMultilineQuotedValue = PreviousToken != null
                     && !string.IsNullOrEmpty(PreviousToken.MultilinePreviousQuote);
                 string ProcessedRow = inMultilineQuotedValue
-                    ? RowOfYangText
+                    ? StripMultilineAwareComment(RowOfYangText, PreviousToken.MultilinePreviousQuote[0])
                     : StripSingleLineComment(RowOfYangText);
                 string InnerBlock = ConvertLine(ProcessedRow, ref MultilineBeginingWasPresent, ref PreviousState);
                 while (InnerBlock != string.Empty)
@@ -113,6 +114,44 @@ namespace YangInterpreter.Interpreter
                 }
             }
 
+            return line;
+        }
+
+        /// <summary>
+        /// Strips a single-line comment from a line that is inside a multiline quoted value.
+        /// The quote started on a previous line, so everything before the closing quote char is
+        /// part of the string value. If the closing quote is found, any // after it is stripped.
+        /// If no closing quote is found, the entire line is inside the string and returned as-is.
+        /// </summary>
+        /// <param name="line">A single line from the YANG file.</param>
+        /// <param name="quoteChar">The quote character (" or ') that opened the multiline value.</param>
+        /// <returns>The line with any trailing // comment after the closing quote removed.</returns>
+        internal static string StripMultilineAwareComment(string line, char quoteChar)
+        {
+            bool isDoubleQuote = quoteChar == '"';
+
+            for (int i = 0; i < line.Length; i++)
+            {
+                char c = line[i];
+
+                if (isDoubleQuote && c == '\\' && i + 1 < line.Length)
+                {
+                    // Skip escaped character inside double quotes
+                    i++;
+                    continue;
+                }
+
+                if (c == quoteChar)
+                {
+                    // Found the closing quote — everything after this is outside the string.
+                    // Use StripSingleLineComment on the remainder to handle any // comment.
+                    string beforeAndQuote = line.Substring(0, i + 1);
+                    string afterQuote = line.Substring(i + 1);
+                    return beforeAndQuote + StripSingleLineComment(afterQuote);
+                }
+            }
+
+            // No closing quote found — entire line is inside the multiline string, return as-is.
             return line;
         }
 
