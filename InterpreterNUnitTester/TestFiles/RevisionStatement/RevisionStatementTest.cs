@@ -30,7 +30,7 @@ namespace InterpreterNUnitTester
             var Revision = RevisipnStatementCorrect.Root.Descendants("revision").Single();
             Assert.AreEqual("2019-09-11", Revision.Argument);
             Assert.AreEqual("Generic Session Control parameter file.", Revision.Descendants("description").Single().Argument);
-            Assert.AreEqual("The Reference for Revision \r\n2019-09-11", Revision.Descendants("reference").Single().Argument);
+            Assert.AreEqual($"The Reference for Revision {Environment.NewLine}2019-09-11", Revision.Descendants("reference").Single().Argument);
         }
 
         /// <summary>

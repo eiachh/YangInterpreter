@@ -29,7 +29,7 @@ namespace InterpreterNUnitTester
             Assert.AreEqual("disable-nagle", Bit.Argument);
             Assert.AreEqual(4, Bit.Count());
             Assert.AreEqual("0", Bit.Descendants("position").Single().Argument);
-            Assert.AreEqual("Description of\r\nbit.", Bit.Descendants("description").Single().Argument);
+            Assert.AreEqual($"Description of{Environment.NewLine}bit.", Bit.Descendants("description").Single().Argument);
             Assert.AreEqual("Reference of bit.", Bit.Descendants("reference").Single().Argument);
         }
 

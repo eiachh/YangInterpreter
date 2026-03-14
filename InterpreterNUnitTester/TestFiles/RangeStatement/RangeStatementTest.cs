@@ -25,7 +25,7 @@ namespace InterpreterNUnitTester
         public void RangeIsParsedCorrectly()
         {
             var rangeStatement1 = InterpreterCorrect.Root.Descendants("range").First();
-            Assert.AreEqual("2..10 \r\n| 51..343", rangeStatement1.Argument);
+            Assert.AreEqual($"2..10 {Environment.NewLine}| 51..343", rangeStatement1.Argument);
         }
 
         /// <summary>

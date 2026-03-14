@@ -210,9 +210,10 @@ namespace YangInterpreter.Statements.BaseStatements
         internal static string MultilineIndentFixer(int indentationLevel,string valueToFix)
         {
             var indent = GetIndentation(indentationLevel);
+            var NL = Environment.NewLine;
             valueToFix = valueToFix.Replace("\t", "");
-            valueToFix = Regex.Replace(valueToFix, "(?<!\r)\n", "\r\n");
-            valueToFix = valueToFix.Replace("\r\n", "\r\n" + indent);
+            valueToFix = valueToFix.Replace("\r\n", "\n");
+            valueToFix = valueToFix.Replace("\n", NL + indent);
             return valueToFix;
         }
 

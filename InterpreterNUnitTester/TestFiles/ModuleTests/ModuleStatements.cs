@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using System;
 using YangInterpreter;
 using YangInterpreter.Statements;
 using YangInterpreter.Statements.BaseStatements;
@@ -112,7 +113,7 @@ namespace InterpreterNUnitTester
         public void ModuleDescriptionParsedCorrectlyTest()
         {
             var desc = InterpreterCorrect.Root.Elements("description").Single();
-            Assert.AreEqual("Description of correctly formatted\r\nmodule,\r\nwith multiline value.", desc.Argument);
+            Assert.AreEqual($"Description of correctly formatted{Environment.NewLine}module,{Environment.NewLine}with multiline value.", desc.Argument);
         }
 
         /// <summary>
