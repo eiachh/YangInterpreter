@@ -22,6 +22,7 @@ namespace YangInterpreter.Interpreter
 
         private int LineNumber = 0;
         private string CurrentRow = string.Empty;
+        private List<SingleLineCommentStatement> PreModuleComments = new List<SingleLineCommentStatement>();
 
         private bool ModulEnded = false;
         internal Interpreter(InterpreterOption opt = InterpreterOption.Normal)
@@ -45,22 +46,31 @@ namespace YangInterpreter.Interpreter
             foreach (var RowOfYangText in YangAsRawTextRowByRow)
             {
                 LineNumber++;
-                // Strip single-line comments (//) outside of quoted strings.
-                // StripSingleLineComment is quote-aware so it won't strip // inside "..." or '...'.
-                // When we are in the middle of a multiline quoted value (PreviousToken != null with an
-                // active quote), the line content may be entirely inside a quote that started on a prior
-                // line. We use StripMultilineAwareComment to handle this: it finds the closing quote
+                // Strip single-line comments (//) outside of quoted strings and capture the comment text.
+                // When inside a multiline quoted value, StripMultilineAwareComment finds the closing quote
                 // first, then strips any // comment that appears after it.
+                string ProcessedRow;
+                string capturedComment;
                 bool inMultilineQuotedValue = PreviousToken != null
                     && !string.IsNullOrEmpty(PreviousToken.MultilinePreviousQuote);
-                string ProcessedRow = inMultilineQuotedValue
-                    ? StripMultilineAwareComment(RowOfYangText, PreviousToken.MultilinePreviousQuote[0])
-                    : StripSingleLineComment(RowOfYangText);
+                if (inMultilineQuotedValue)
+                {
+                    (ProcessedRow, capturedComment) = StripMultilineAwareComment(RowOfYangText, PreviousToken.MultilinePreviousQuote[0]);
+                }
+                else
+                {
+                    (ProcessedRow, capturedComment) = StripSingleLineComment(RowOfYangText);
+                }
+
                 string InnerBlock = ConvertLine(ProcessedRow, ref MultilineBeginingWasPresent, ref PreviousState);
                 while (InnerBlock != string.Empty)
                 {
                     InnerBlock = ConvertLine(InnerBlock, ref MultilineBeginingWasPresent, ref PreviousState);
                 }
+
+                // If a comment was captured, add it as a node.
+                if (capturedComment != null)
+                    AddCommentNode(capturedComment);
             }
             if (InterpreterStatusStack.Pop() != typeof(Interpreter))
                 throw new StatementEndIsMissing("The yang file ended but statement closing symbol(s): \"}\" were missing.");
@@ -69,12 +79,31 @@ namespace YangInterpreter.Interpreter
         }
 
         /// <summary>
+        /// Adds a comment node to the current position in the tree.
+        /// If the module hasn't been created yet (pre-module comment), buffers it for later attachment.
+        /// </summary>
+        private void AddCommentNode(string commentText)
+        {
+            var commentNode = new SingleLineCommentStatement(commentText);
+            if (TracerCurrentNode == null)
+            {
+                // Pre-module comment — buffer it
+                PreModuleComments.Add(commentNode);
+            }
+            else
+            {
+                commentNode.Root = TracerCurrentNode.Root;
+                TracerCurrentNode.AddStatement(commentNode);
+            }
+        }
+
+        /// <summary>
         /// Strips a single-line comment (//) from the given line, respecting quoted strings.
         /// Characters inside double-quoted ("...") or single-quoted ('...') strings are not treated as comments.
         /// </summary>
         /// <param name="line">A single line from the YANG file.</param>
-        /// <returns>The line with any trailing // comment removed.</returns>
-        internal static string StripSingleLineComment(string line)
+        /// <returns>A tuple of (cleaned line, comment text or null if no comment found).</returns>
+        internal static (string cleanedLine, string commentText) StripSingleLineComment(string line)
         {
             bool inDoubleQuote = false;
             bool inSingleQuote = false;
@@ -109,12 +138,13 @@ namespace YangInterpreter.Interpreter
                     else if (c == '/' && i + 1 < line.Length && line[i + 1] == '/')
                     {
                         // Found // outside of any quoted string — strip from here
-                        return line.Substring(0, i);
+                        var commentBody = line.Substring(i + 2).TrimStart();
+                        return (line.Substring(0, i), commentBody);
                     }
                 }
             }
 
-            return line;
+            return (line, null);
         }
 
         /// <summary>
@@ -125,8 +155,8 @@ namespace YangInterpreter.Interpreter
         /// </summary>
         /// <param name="line">A single line from the YANG file.</param>
         /// <param name="quoteChar">The quote character (" or ') that opened the multiline value.</param>
-        /// <returns>The line with any trailing // comment after the closing quote removed.</returns>
-        internal static string StripMultilineAwareComment(string line, char quoteChar)
+        /// <returns>A tuple of (cleaned line, comment text or null if no comment found).</returns>
+        internal static (string cleanedLine, string commentText) StripMultilineAwareComment(string line, char quoteChar)
         {
             bool isDoubleQuote = quoteChar == '"';
 
@@ -147,12 +177,13 @@ namespace YangInterpreter.Interpreter
                     // Use StripSingleLineComment on the remainder to handle any // comment.
                     string beforeAndQuote = line.Substring(0, i + 1);
                     string afterQuote = line.Substring(i + 1);
-                    return beforeAndQuote + StripSingleLineComment(afterQuote);
+                    var (cleanedAfter, commentText) = StripSingleLineComment(afterQuote);
+                    return (beforeAndQuote + cleanedAfter, commentText);
                 }
             }
 
             // No closing quote found — entire line is inside the multiline string, return as-is.
-            return line;
+            return (line, null);
         }
 
         /// <summary>
@@ -426,6 +457,13 @@ namespace YangInterpreter.Interpreter
                 InterpreterTracer = CreateMainModule(InputToken.TokenArgument);
                 TracerCurrentNode = InterpreterTracer;
                 NewInterpreterStatus(typeof(ModuleStatement));
+
+                // Attach any pre-module comments that were buffered before the module statement
+                if (PreModuleComments.Count > 0)
+                {
+                    ((ModuleStatement)InterpreterTracer).HeaderComments.AddRange(PreModuleComments);
+                    PreModuleComments.Clear();
+                }
             }
 
             ///STATEMENT WITH NO ELEMENT

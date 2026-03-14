@@ -1,7 +1,8 @@
 using NUnit.Framework;
 using System;
-using YangInterpreter;
 using System.Linq;
+using YangInterpreter;
+using YangInterpreter.Statements;
 
 namespace InterpreterNUnitTester
 {
@@ -44,7 +45,8 @@ namespace InterpreterNUnitTester
         public void LeafStatementParsedCorrectlyWithComments()
         {
             var leaf = InterpreterCorrect.Root.Descendants("leaf").First(l => l.Argument == "testLeaf");
-            Assert.AreEqual(2, leaf.Elements().Count());
+            // type, description, and the inline comment "comment after leaf description"
+            Assert.AreEqual(3, leaf.Elements().Count());
             Assert.AreEqual("A test leaf", leaf.Elements("description").Single().Argument);
         }
 
@@ -101,9 +103,13 @@ namespace InterpreterNUnitTester
         {
             // If the file parsed at all, the top-level // comment was stripped successfully.
             // The module should have the expected number of direct children:
-            // yang-version, namespace, prefix, description, leaf(testLeaf), container(testContainer),
-            // leaf(urlLeaf), leaf(multilineCommentOnOpening), leaf(multilineCommentOnMiddle), leaf(multilineCommentAfterClosing)
-            Assert.AreEqual(10, InterpreterCorrect.Root.Elements().Count());
+            // yang-version, namespace, inline-comment, prefix, inline-comment,
+            // full-line-comment, description, leaf(testLeaf),
+            // comment, container(testContainer), leaf(urlLeaf),
+            // comment, leaf(multilineCommentOnOpening),
+            // comment, leaf(multilineCommentOnMiddle),
+            // comment, leaf(multilineCommentAfterClosing)
+            Assert.AreEqual(17, InterpreterCorrect.Root.Elements().Count());
         }
 
         /// <summary>
@@ -156,6 +162,67 @@ namespace InterpreterNUnitTester
                 "  }\n" +
                 "}");
             Assert.AreEqual("testLeaf", tool.Root.Descendants("leaf").Single().Argument);
+        }
+
+        /// <summary>
+        /// Verifies that pre-module header comments are captured in ModuleStatement.HeaderComments.
+        /// </summary>
+        [Test]
+        public void HeaderCommentIsCaptured()
+        {
+            Assert.AreEqual(1, InterpreterCorrect.Root.HeaderComments.Count);
+            Assert.AreEqual("Top-level comment before module", InterpreterCorrect.Root.HeaderComments[0].Argument);
+        }
+
+        /// <summary>
+        /// Verifies that inline comments are stored as SingleLineCommentStatement nodes in the tree.
+        /// </summary>
+        [Test]
+        public void InlineCommentIsStoredAsNode()
+        {
+            var commentNodes = InterpreterCorrect.Root.Elements()
+                .Where(e => e is SingleLineCommentStatement)
+                .Cast<SingleLineCommentStatement>()
+                .ToList();
+            Assert.IsTrue(commentNodes.Count > 0, "Expected at least one comment node in the module");
+            Assert.IsTrue(commentNodes.Any(c => c.Argument == "inline comment after value"));
+            Assert.IsTrue(commentNodes.Any(c => c.Argument == "comment after prefix"));
+            Assert.IsTrue(commentNodes.Any(c => c.Argument == "Full-line comment inside module body"));
+        }
+
+        /// <summary>
+        /// Verifies that full-line comments inside a block are stored as sibling nodes.
+        /// </summary>
+        [Test]
+        public void FullLineCommentInsideModuleIsStoredAsNode()
+        {
+            var commentNodes = InterpreterCorrect.Root.Elements()
+                .Where(e => e is SingleLineCommentStatement)
+                .Cast<SingleLineCommentStatement>()
+                .ToList();
+            Assert.IsTrue(commentNodes.Any(c => c.Argument == "Comment between statements"));
+        }
+
+        /// <summary>
+        /// Verifies that comments survive a round-trip through ToString() and re-parsing.
+        /// </summary>
+        [Test]
+        public void CommentsPreservedInRoundTrip()
+        {
+            var output = InterpreterCorrect.Root.ToString();
+            var reparsed = YangInterpreterTool.Parse(output);
+
+            // Header comment should survive
+            Assert.AreEqual(1, reparsed.Root.HeaderComments.Count);
+            Assert.AreEqual("Top-level comment before module", reparsed.Root.HeaderComments[0].Argument);
+
+            // Inline and full-line comments inside the module should survive
+            var commentNodes = reparsed.Root.Elements()
+                .Where(e => e is SingleLineCommentStatement)
+                .Cast<SingleLineCommentStatement>()
+                .ToList();
+            Assert.IsTrue(commentNodes.Any(c => c.Argument == "Full-line comment inside module body"));
+            Assert.IsTrue(commentNodes.Any(c => c.Argument == "Comment between statements"));
         }
     }
 }

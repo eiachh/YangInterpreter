@@ -1,5 +1,9 @@
 using NUnit.Framework;
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using YangInterpreter;
 using YangInterpreter.Statements.BaseStatements;
 
@@ -194,6 +198,107 @@ namespace InterpreterNUnitTester
                 Assert.AreEqual(origDescendants[i].Argument, reparsedDescendants[i].Argument,
                     $"Argument mismatch at descendant index {i}: {origDescendants[i].Name}");
             }
+        }
+
+        /// <summary>
+        /// Compares the raw ToString() output against the original file line-by-line.
+        /// After normalizing both sides (removing blank lines, yang-version, comments,
+        /// and stripping cosmetic quotes around non-string values), every output line
+        /// must match the corresponding input line. This ensures the writer does not
+        /// lose any content — only known-acceptable cosmetic differences are tolerated.
+        /// </summary>
+        [Test]
+        public void RoundTrip_NormalizedRawStringMatchesOriginalFile()
+        {
+            var originalText = File.ReadAllText("TestFiles/RoundTrip/RoundTripCorrect.yang");
+            var outputText = Original.Root.ToString();
+
+            var originalLines = NormalizeYangLines(originalText);
+            var outputLines = NormalizeYangLines(outputText);
+
+            Assert.AreEqual(originalLines.Count, outputLines.Count,
+                $"Line count mismatch after normalization.{Environment.NewLine}" +
+                $"Original ({originalLines.Count} lines) vs Output ({outputLines.Count} lines).{Environment.NewLine}" +
+                $"Original lines:{Environment.NewLine}{string.Join(Environment.NewLine, originalLines)}{Environment.NewLine}" +
+                $"Output lines:{Environment.NewLine}{string.Join(Environment.NewLine, outputLines)}");
+
+            for (int i = 0; i < originalLines.Count; i++)
+            {
+                Assert.AreEqual(originalLines[i], outputLines[i],
+                    $"Line mismatch at normalized line {i + 1}");
+            }
+        }
+
+        /// <summary>
+        /// Normalizes YANG text for comparison by removing known-acceptable differences:
+        /// - Blank lines (empty line formatting is not preserved)
+        /// - yang-version lines (implicitly added, not always written)
+        /// - Single-line comments (// ...)
+        /// - Cosmetic quotes around non-string values like true, false, digits, identifiers
+        /// Remaining lines are trimmed to ignore indentation differences.
+        /// </summary>
+        private static List<string> NormalizeYangLines(string yangText)
+        {
+            var lines = yangText.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
+            var result = new List<string>();
+
+            foreach (var rawLine in lines)
+            {
+                // Strip single-line comments outside quotes (simplified — just strip trailing // not in quotes)
+                var line = StripTrailingComment(rawLine);
+
+                // Trim whitespace
+                line = line.Trim();
+
+                // Skip blank lines
+                if (string.IsNullOrEmpty(line))
+                    continue;
+
+                // Skip yang-version lines
+                if (line.StartsWith("yang-version"))
+                    continue;
+
+                // Normalize cosmetic quotes: remove quotes around simple unquoted values
+                // e.g., mandatory "true" → mandatory true, config "false" → config false
+                // This handles: "true", "false", 'digits', "digits", simple identifiers
+                line = Regex.Replace(line, @"([""'])(\w[\w\-\.\+]*)([""']);", "$2;");
+                line = Regex.Replace(line, @"([""'])(\w[\w\-\.\+]*)([""'])\s*\{", "$2 {");
+
+                result.Add(line);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Strips a trailing // comment from a line, respecting quoted strings.
+        /// </summary>
+        private static string StripTrailingComment(string line)
+        {
+            bool inDouble = false;
+            bool inSingle = false;
+
+            for (int i = 0; i < line.Length; i++)
+            {
+                char c = line[i];
+                if (inDouble)
+                {
+                    if (c == '\\' && i + 1 < line.Length) { i++; continue; }
+                    if (c == '"') inDouble = false;
+                }
+                else if (inSingle)
+                {
+                    if (c == '\'') inSingle = false;
+                }
+                else
+                {
+                    if (c == '"') inDouble = true;
+                    else if (c == '\'') inSingle = true;
+                    else if (c == '/' && i + 1 < line.Length && line[i + 1] == '/')
+                        return line.Substring(0, i);
+                }
+            }
+            return line;
         }
     }
 }

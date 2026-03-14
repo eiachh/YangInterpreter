@@ -142,6 +142,7 @@ namespace YangInterpreter.Interpreter
         private static void FillModuleSntatementAllowanceList()
         {
             ModuleStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            ModuleStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             ModuleStatementAllowedSubstatements.Add(typeof(AnyXmlStatement), new Tuple<int, int>(0, -1));
             ModuleStatementAllowedSubstatements.Add(typeof(AugmentStatement), new Tuple<int, int>(0, -1));
             ModuleStatementAllowedSubstatements.Add(typeof(ChoiceStatement), new Tuple<int, int>(0, -1));
@@ -174,6 +175,7 @@ namespace YangInterpreter.Interpreter
         private static void FillBitsSntatementAllowanceList()
         {
             BitStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            BitStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             BitStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             BitStatementAllowedSubstatements.Add(typeof(ReferenceStatement), new Tuple<int, int>(0, 1));
             BitStatementAllowedSubstatements.Add(typeof(StatusStatement), new Tuple<int, int>(0, 1));
@@ -182,6 +184,7 @@ namespace YangInterpreter.Interpreter
         private static void FillChoiceCaseSntatementAllowanceList()
         {
             ChoiceCaseStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            ChoiceCaseStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             ChoiceCaseStatementAllowedSubstatements.Add(typeof(AnyXmlStatement), new Tuple<int, int>(0, -1));
             ChoiceCaseStatementAllowedSubstatements.Add(typeof(ChoiceStatement), new Tuple<int, int>(0, -1));
             ChoiceCaseStatementAllowedSubstatements.Add(typeof(ContainerStatement), new Tuple<int, int>(0, -1));
@@ -199,6 +202,7 @@ namespace YangInterpreter.Interpreter
         private static void FillChoiceStatementAllowanceList()
         {
             ChoiceStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            ChoiceStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             ChoiceStatementAllowedSubstatements.Add(typeof(AnyXmlStatement), new Tuple<int, int>(0, -1));
             ChoiceStatementAllowedSubstatements.Add(typeof(ChoiceCaseStatement), new Tuple<int, int>(0, -1));
             ChoiceStatementAllowedSubstatements.Add(typeof(ConfigStatement), new Tuple<int, int>(0, 1));
@@ -218,6 +222,7 @@ namespace YangInterpreter.Interpreter
         private static void FillImportStatementAllowanceList()
         {
             ImportStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            ImportStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             ImportStatementAllowedSubstatements.Add(typeof(PrefixStatement), new Tuple<int, int>(1, 1));
             ImportStatementAllowedSubstatements.Add(typeof(RevisionDateStatement), new Tuple<int, int>(0, 1));
         }
@@ -225,6 +230,7 @@ namespace YangInterpreter.Interpreter
         private static void FillLeafStatementAllowanceList()
         {
             LeafStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            LeafStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             LeafStatementAllowedSubstatements.Add(typeof(ConfigStatement), new Tuple<int, int>(0, 1));
             LeafStatementAllowedSubstatements.Add(typeof(DefaultStatement), new Tuple<int, int>(0, 1));
             LeafStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
@@ -266,12 +272,14 @@ namespace YangInterpreter.Interpreter
         private static void FillRevisionStatementAllowanceList()
         {
             RevisionStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            RevisionStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             RevisionStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             RevisionStatementAllowedSubstatements.Add(typeof(ReferenceStatement), new Tuple<int, int>(0, 1));
         }
         private static void FillEnumStatementAllowanceList()
         {
             EnumStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            EnumStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             EnumStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             EnumStatementAllowedSubstatements.Add(typeof(ReferenceStatement), new Tuple<int, int>(0, 1));
             EnumStatementAllowedSubstatements.Add(typeof(StatusStatement), new Tuple<int, int>(0, 1));
@@ -280,17 +288,20 @@ namespace YangInterpreter.Interpreter
         private static void FillBinaryTypeStatementAllowanceList()
         {
             BinaryTypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            BinaryTypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             BinaryTypeStatementAllowedSubstatements.Add(typeof(LengthStatement), new Tuple<int, int>(0, 1));
         }
         private static void FillBitTypeStatementAllowanceList()
         {
             BitTypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            BitTypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             BitTypeStatementAllowedSubstatements.Add(typeof(BitStatement), new Tuple<int, int>(0, -1));
         }
 
         private static void FillStringTypeStatementAllowanceList()
         {
             StringTypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            StringTypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             StringTypeStatementAllowedSubstatements.Add(typeof(LengthStatement), new Tuple<int, int>(0, 1));
             StringTypeStatementAllowedSubstatements.Add(typeof(PatternStatement), new Tuple<int, int>(0, -1));
         }
@@ -298,16 +309,19 @@ namespace YangInterpreter.Interpreter
         private static void FillEnumTypeStatementAllowanceList()
         {
             EnumTypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            EnumTypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             EnumTypeStatementAllowedSubstatements.Add(typeof(EnumStatement), new Tuple<int, int>(0, -1));
         }
         private static void FillIdentityrefTypeStatementAllowanceList()
         {
             IdentityrefTypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            IdentityrefTypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             IdentityrefTypeStatementAllowedSubstatements.Add(typeof(BaseStatement), new Tuple<int, int>(0, 1));
         }
         private static void FillLeafRefTypeStatementAllowanceList()
         {
             LeafRefTypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            LeafRefTypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             LeafRefTypeStatementAllowedSubstatements.Add(typeof(PathStatement), new Tuple<int, int>(1, 1));
         }
 
@@ -315,42 +329,50 @@ namespace YangInterpreter.Interpreter
         private static void FillInt64TypeStatementAllowanceList()
         {
             Int64TypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            Int64TypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             Int64TypeStatementAllowedSubstatements.Add(typeof(RangeStatement), new Tuple<int, int>(0, 1));
         }
         private static void FillInt32TypeStatementAllowanceList()
         {
             Int32TypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            Int32TypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             Int32TypeStatementAllowedSubstatements.Add(typeof(RangeStatement), new Tuple<int, int>(0, 1));
         }
         private static void FillInt16TypeStatementAllowanceList()
         {
             Int16TypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            Int16TypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             Int16TypeStatementAllowedSubstatements.Add(typeof(RangeStatement), new Tuple<int, int>(0, 1));
         }
         private static void FillInt8TypeStatementAllowanceList()
         {
             Int8TypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            Int8TypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             Int8TypeStatementAllowedSubstatements.Add(typeof(RangeStatement), new Tuple<int, int>(0, 1));
         }
 
         private static void FillUInt64TypeStatementAllowanceList()
         {
             UInt64TypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            UInt64TypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             UInt64TypeStatementAllowedSubstatements.Add(typeof(RangeStatement), new Tuple<int, int>(0, 1));
         }
         private static void FillUInt32TypeStatementAllowanceList()
         {
             UInt32TypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            UInt32TypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             UInt32TypeStatementAllowedSubstatements.Add(typeof(RangeStatement), new Tuple<int, int>(0, 1));
         }
         private static void FillUInt16TypeStatementAllowanceList()
         {
             UInt16TypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            UInt16TypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             UInt16TypeStatementAllowedSubstatements.Add(typeof(RangeStatement), new Tuple<int, int>(0, 1));
         }
         private static void FillUInt8TypeStatementAllowanceList()
         {
             UInt8TypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            UInt8TypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             UInt8TypeStatementAllowedSubstatements.Add(typeof(RangeStatement), new Tuple<int, int>(0, 1));
         }
         #endregion
@@ -358,12 +380,14 @@ namespace YangInterpreter.Interpreter
         private static void FillDecimal64TypeStatementAllowanceList()
         {
             Decimal64TypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            Decimal64TypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             Decimal64TypeStatementAllowedSubstatements.Add(typeof(RangeStatement), new Tuple<int, int>(0, 1));
         }
 
         private static void FillPatternStatementAllowanceList()
         {
             PatternStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            PatternStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             PatternStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             PatternStatementAllowedSubstatements.Add(typeof(ErrorAppTagStatement), new Tuple<int, int>(0, 1));
             PatternStatementAllowedSubstatements.Add(typeof(ErrorMessageStatement), new Tuple<int, int>(0, 1));
@@ -372,6 +396,7 @@ namespace YangInterpreter.Interpreter
         private static void FillRangeStatementAllowanceList()
         {
             RangeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            RangeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             RangeStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             RangeStatementAllowedSubstatements.Add(typeof(ErrorAppTagStatement), new Tuple<int, int>(0, 1));
             RangeStatementAllowedSubstatements.Add(typeof(ErrorMessageStatement), new Tuple<int, int>(0, 1));
@@ -380,6 +405,7 @@ namespace YangInterpreter.Interpreter
         private static void FillLengthStatementAllowanceList()
         {
             LengthStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            LengthStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             LengthStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             LengthStatementAllowedSubstatements.Add(typeof(ErrorAppTagStatement), new Tuple<int, int>(0, 1));
             LengthStatementAllowedSubstatements.Add(typeof(ErrorMessageStatement), new Tuple<int, int>(0, 1));
@@ -388,11 +414,13 @@ namespace YangInterpreter.Interpreter
         private static void FillInstanceIdentifierTypeStatementAllowanceList()
         {
             InstanceIdentifierTypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            InstanceIdentifierTypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             InstanceIdentifierTypeStatementAllowedSubstatements.Add(typeof(RequireInstanceStatement), new Tuple<int, int>(0, 1));
         }
         private static void FillUnionTypeStatementAllowanceList()
         {
             UnionTypeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            UnionTypeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             UnionTypeStatementAllowedSubstatements.Add(typeof(BinaryTypeStatement), new Tuple<int, int>(0, -1));
             UnionTypeStatementAllowedSubstatements.Add(typeof(BitsTypeStatement), new Tuple<int, int>(0, -1));
             UnionTypeStatementAllowedSubstatements.Add(typeof(BooleanTypeStatement), new Tuple<int, int>(0, -1));
@@ -415,6 +443,7 @@ namespace YangInterpreter.Interpreter
         private static void FillAnyXmlStatementAllowanceList()
         {
             AnyXmlStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            AnyXmlStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             AnyXmlStatementAllowedSubstatements.Add(typeof(ConfigStatement), new Tuple<int, int>(0, 1));
             AnyXmlStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             AnyXmlStatementAllowedSubstatements.Add(typeof(IfFeatureStatement), new Tuple<int, int>(0, -1));
@@ -427,6 +456,7 @@ namespace YangInterpreter.Interpreter
         private static void FillMustStatementAllowanceList()
         {
             MustStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            MustStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             MustStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             MustStatementAllowedSubstatements.Add(typeof(ErrorAppTagStatement), new Tuple<int, int>(0, 1));
             MustStatementAllowedSubstatements.Add(typeof(ErrorMessageStatement), new Tuple<int, int>(0, 1));
@@ -435,6 +465,7 @@ namespace YangInterpreter.Interpreter
         private static void FillAugmentsStatementAllowanceList()
         {
             AugmentStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            AugmentStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             AugmentStatementAllowedSubstatements.Add(typeof(AnyXmlStatement), new Tuple<int, int>(0, -1));
             AugmentStatementAllowedSubstatements.Add(typeof(ChoiceCaseStatement), new Tuple<int, int>(0, -1));
             AugmentStatementAllowedSubstatements.Add(typeof(ChoiceStatement), new Tuple<int, int>(0, -1));
@@ -452,6 +483,7 @@ namespace YangInterpreter.Interpreter
         private static void FillContainerStatementAllowanceList()
         {
             ContainerStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            ContainerStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             ContainerStatementAllowedSubstatements.Add(typeof(AnyXmlStatement), new Tuple<int, int>(0, -1));
             ContainerStatementAllowedSubstatements.Add(typeof(ChoiceStatement), new Tuple<int, int>(0, -1));
             ContainerStatementAllowedSubstatements.Add(typeof(ConfigStatement), new Tuple<int, int>(0, 1));
@@ -473,6 +505,7 @@ namespace YangInterpreter.Interpreter
         private static void FillGroupingStatementAllowanceList()
         {
             GroupingStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            GroupingStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             GroupingStatementAllowedSubstatements.Add(typeof(AnyXmlStatement), new Tuple<int, int>(0, -1));
             GroupingStatementAllowedSubstatements.Add(typeof(ChoiceStatement), new Tuple<int, int>(0, -1));
             GroupingStatementAllowedSubstatements.Add(typeof(ContainerStatement), new Tuple<int, int>(0, -1));
@@ -489,6 +522,7 @@ namespace YangInterpreter.Interpreter
         private static void FillLeafListStatementAllowanceList()
         {
             LeafListStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            LeafListStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             LeafListStatementAllowedSubstatements.Add(typeof(ConfigStatement), new Tuple<int, int>(0, 1));
             LeafListStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             LeafListStatementAllowedSubstatements.Add(typeof(IfFeatureStatement), new Tuple<int, int>(0, -1));
@@ -532,6 +566,7 @@ namespace YangInterpreter.Interpreter
         private static void FillTypedefStatementAllowanceList()
         {
             TypedefStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            TypedefStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             TypedefStatementAllowedSubstatements.Add(typeof(DefaultStatement), new Tuple<int, int>(0, 1));
             TypedefStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             TypedefStatementAllowedSubstatements.Add(typeof(ReferenceStatement), new Tuple<int, int>(0, 1));
@@ -569,6 +604,7 @@ namespace YangInterpreter.Interpreter
         private static void FillUsesStatementAllowanceList()
         {
             UsesStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            UsesStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             UsesStatementAllowedSubstatements.Add(typeof(AugmentStatement), new Tuple<int, int>(0, 1));
             UsesStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             UsesStatementAllowedSubstatements.Add(typeof(IfFeatureStatement), new Tuple<int, int>(0, -1));
@@ -580,6 +616,7 @@ namespace YangInterpreter.Interpreter
         private static void FillListStatementAllowanceList()
         {
             ListStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            ListStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             ListStatementAllowedSubstatements.Add(typeof(AnyXmlStatement), new Tuple<int, int>(0, -1));
             ListStatementAllowedSubstatements.Add(typeof(ChoiceStatement), new Tuple<int, int>(0, -1));
             ListStatementAllowedSubstatements.Add(typeof(ConfigStatement), new Tuple<int, int>(0, 1));
@@ -605,6 +642,7 @@ namespace YangInterpreter.Interpreter
         private static void FillDeviationStatementAllowanceList()
         {
             DeviationStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            DeviationStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             DeviationStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             DeviationStatementAllowedSubstatements.Add(typeof(DeviateStatement), new Tuple<int, int>(1, -1));
             DeviationStatementAllowedSubstatements.Add(typeof(ReferenceStatement), new Tuple<int, int>(0, 1));
@@ -612,6 +650,7 @@ namespace YangInterpreter.Interpreter
         private static void FillDeviateStatementAllowanceList()
         {
             DeviateStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            DeviateStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             DeviateStatementAllowedSubstatements.Add(typeof(ConfigStatement), new Tuple<int, int>(0, 1));
             DeviateStatementAllowedSubstatements.Add(typeof(DefaultStatement), new Tuple<int, int>(0, 1));
             DeviateStatementAllowedSubstatements.Add(typeof(MandatoryStatement), new Tuple<int, int>(0, 1));
@@ -653,11 +692,13 @@ namespace YangInterpreter.Interpreter
         private static void FillArgumentStatementAllowanceList()
         {
             ArgumentStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            ArgumentStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             ArgumentStatementAllowedSubstatements.Add(typeof(YinElementStatement), new Tuple<int, int>(0, 1));
         }
         private static void FillExtensionStatementAllowanceList()
         {
             ExtensionStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            ExtensionStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             ExtensionStatementAllowedSubstatements.Add(typeof(ArgumentStatement), new Tuple<int, int>(0, 1));
             ExtensionStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             ExtensionStatementAllowedSubstatements.Add(typeof(ReferenceStatement), new Tuple<int, int>(0, 1));
@@ -666,6 +707,7 @@ namespace YangInterpreter.Interpreter
         private static void FillFeatureStatementAllowanceList()
         {
             FeatureStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            FeatureStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             FeatureStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             FeatureStatementAllowedSubstatements.Add(typeof(IfFeatureStatement), new Tuple<int, int>(0, -1));
             FeatureStatementAllowedSubstatements.Add(typeof(StatusStatement), new Tuple<int, int>(0, 1));
@@ -674,11 +716,13 @@ namespace YangInterpreter.Interpreter
         private static void FillIncludeStatementAllowanceList()
         {
             IncludeStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            IncludeStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             IncludeStatementAllowedSubstatements.Add(typeof(RevisionDateStatement), new Tuple<int, int>(0, 1));
         }
         private static void FillIdentityStatementAllowanceList()
         {
             IdentityStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            IdentityStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             IdentityStatementAllowedSubstatements.Add(typeof(BaseStatement), new Tuple<int, int>(0, 1));
             IdentityStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             IdentityStatementAllowedSubstatements.Add(typeof(ReferenceStatement), new Tuple<int, int>(0, 1));
@@ -687,6 +731,7 @@ namespace YangInterpreter.Interpreter
         private static void FillNotificationStatementAllowanceList()
         {
             NotificationStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            NotificationStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             NotificationStatementAllowedSubstatements.Add(typeof(AnyXmlStatement), new Tuple<int, int>(0, -1));
             NotificationStatementAllowedSubstatements.Add(typeof(ChoiceStatement), new Tuple<int, int>(0, -1));
             NotificationStatementAllowedSubstatements.Add(typeof(ContainerStatement), new Tuple<int, int>(0, -1));
@@ -704,6 +749,7 @@ namespace YangInterpreter.Interpreter
         private static void FillRpcStatementAllowanceList()
         {
             RpcStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            RpcStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             RpcStatementAllowedSubstatements.Add(typeof(DescriptionStatement), new Tuple<int, int>(0, 1));
             RpcStatementAllowedSubstatements.Add(typeof(GroupingStatement), new Tuple<int, int>(0, -1));
             RpcStatementAllowedSubstatements.Add(typeof(IfFeatureStatement), new Tuple<int, int>(0, -1));
@@ -716,6 +762,7 @@ namespace YangInterpreter.Interpreter
         private static void FillInputStatementAllowanceList()
         {
             InputStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            InputStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             InputStatementAllowedSubstatements.Add(typeof(AnyXmlStatement), new Tuple<int, int>(0, -1));
             InputStatementAllowedSubstatements.Add(typeof(ChoiceStatement), new Tuple<int, int>(0, -1));
             InputStatementAllowedSubstatements.Add(typeof(ContainerStatement), new Tuple<int, int>(0, -1));
@@ -729,6 +776,7 @@ namespace YangInterpreter.Interpreter
         private static void FillOutputStatementAllowanceList()
         {
             OutputStatementAllowedSubstatements.Add(typeof(EmptyLineStatement), new Tuple<int, int>(0, -1));
+            OutputStatementAllowedSubstatements.Add(typeof(SingleLineCommentStatement), new Tuple<int, int>(0, -1));
             OutputStatementAllowedSubstatements.Add(typeof(AnyXmlStatement), new Tuple<int, int>(0, -1));
             OutputStatementAllowedSubstatements.Add(typeof(ChoiceStatement), new Tuple<int, int>(0, -1));
             OutputStatementAllowedSubstatements.Add(typeof(ContainerStatement), new Tuple<int, int>(0, -1));

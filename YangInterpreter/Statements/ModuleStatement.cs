@@ -57,8 +57,24 @@ namespace YangInterpreter
         public string Namespace { get; set; }
         public override StatementBase Parent { get => this;}
 
+        /// <summary>
+        /// Comments that appeared before the module statement in the YANG file.
+        /// These are preserved and output before the module line on ToString().
+        /// </summary>
+        public List<SingleLineCommentStatement> HeaderComments = new List<SingleLineCommentStatement>();
+
         public ModuleStatement() : base("module") { AddStatement(new YangVersionStatement("1")); }
         public ModuleStatement(string Value) : base("module",Value) { AddStatement(new YangVersionStatement("1")); }
+
+        internal override string StatementAsYangString(int IndentationLevel)
+        {
+            var header = "";
+            foreach (var comment in HeaderComments)
+            {
+                header += comment.StatementAsYangString(IndentationLevel) + System.Environment.NewLine;
+            }
+            return header + base.StatementAsYangString(IndentationLevel);
+        }
 
 
         /// <summary>
