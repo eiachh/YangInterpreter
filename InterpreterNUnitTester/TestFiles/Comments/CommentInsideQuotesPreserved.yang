@@ -1,0 +1,17 @@
+module CommentInsideQuotesPreserved {
+	yang-version 1;
+	namespace
+		"NamespaceQuoteCommentTest";
+
+	prefix qct;
+
+	leaf doubleQuoteSlashes {
+		type string;
+		description "This has // inside double quotes";
+	}
+
+	leaf singleQuoteSlashes {
+		type string;
+		description 'This has // inside single quotes';
+	}
+}

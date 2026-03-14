@@ -1,0 +1,28 @@
+// Top-level comment before module
+module SingleLineCommentCorrect {
+	yang-version 1;
+	namespace
+		"NamespaceCommentTestModule"; // inline comment after value
+
+	prefix ctm; // comment after prefix
+
+	// Full-line comment inside module body
+	description "Module for testing single-line comment stripping";
+
+	leaf testLeaf {
+		type string;
+		description "A test leaf"; // comment after leaf description
+	}
+
+	// Comment between statements
+	container testContainer {
+		leaf innerLeaf {
+			type int32; // comment after type
+		}
+	}
+
+	leaf urlLeaf {
+		type string;
+		description "See http://example.com for details";
+	}
+}

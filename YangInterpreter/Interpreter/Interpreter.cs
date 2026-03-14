@@ -45,7 +45,17 @@ namespace YangInterpreter.Interpreter
             foreach (var RowOfYangText in YangAsRawTextRowByRow)
             {
                 LineNumber++;
-                string InnerBlock = ConvertLine(RowOfYangText, ref MultilineBeginingWasPresent, ref PreviousState);
+                // Strip single-line comments (//) outside of quoted strings.
+                // StripSingleLineComment is quote-aware so it won't strip // inside "..." or '...'.
+                // When we are in the middle of a multiline quoted value (PreviousToken != null with an
+                // active quote), the line content is inside a quote that started on a prior line, so we
+                // must not strip in that case as the method cannot see the opening quote.
+                bool inMultilineQuotedValue = PreviousToken != null
+                    && !string.IsNullOrEmpty(PreviousToken.MultilinePreviousQuote);
+                string ProcessedRow = inMultilineQuotedValue
+                    ? RowOfYangText
+                    : StripSingleLineComment(RowOfYangText);
+                string InnerBlock = ConvertLine(ProcessedRow, ref MultilineBeginingWasPresent, ref PreviousState);
                 while (InnerBlock != string.Empty)
                 {
                     InnerBlock = ConvertLine(InnerBlock, ref MultilineBeginingWasPresent, ref PreviousState);
@@ -55,6 +65,55 @@ namespace YangInterpreter.Interpreter
                 throw new StatementEndIsMissing("The yang file ended but statement closing symbol(s): \"}\" were missing.");
 
             return InterpreterTracer;
+        }
+
+        /// <summary>
+        /// Strips a single-line comment (//) from the given line, respecting quoted strings.
+        /// Characters inside double-quoted ("...") or single-quoted ('...') strings are not treated as comments.
+        /// </summary>
+        /// <param name="line">A single line from the YANG file.</param>
+        /// <returns>The line with any trailing // comment removed.</returns>
+        internal static string StripSingleLineComment(string line)
+        {
+            bool inDoubleQuote = false;
+            bool inSingleQuote = false;
+
+            for (int i = 0; i < line.Length; i++)
+            {
+                char c = line[i];
+
+                if (inDoubleQuote)
+                {
+                    if (c == '\\' && i + 1 < line.Length)
+                    {
+                        // Skip escaped character inside double quotes
+                        i++;
+                        continue;
+                    }
+                    if (c == '"')
+                        inDoubleQuote = false;
+                }
+                else if (inSingleQuote)
+                {
+                    // YANG single-quoted strings have no escape sequences
+                    if (c == '\'')
+                        inSingleQuote = false;
+                }
+                else
+                {
+                    if (c == '"')
+                        inDoubleQuote = true;
+                    else if (c == '\'')
+                        inSingleQuote = true;
+                    else if (c == '/' && i + 1 < line.Length && line[i + 1] == '/')
+                    {
+                        // Found // outside of any quoted string — strip from here
+                        return line.Substring(0, i);
+                    }
+                }
+            }
+
+            return line;
         }
 
         /// <summary>
@@ -298,9 +357,12 @@ namespace YangInterpreter.Interpreter
             if (ModulEnded && InputToken.TokenTypeSpecialInfo != TokenTypes.Skip)
                 NodeProcessionFail(InputToken, LineNumber);
 
-            ///EMPTY LINE FORMATTING
+            ///EMPTY LINE FORMATTING (skip if module not yet initialized, e.g. comment before module statement)
             else if (InputToken.TokenTypeSpecialInfo == TokenTypes.Skip)
-                AddNewStatement(typeof(EmptyLineStatement), InputToken, YangAddingOption.ChildAndStatusless);
+            {
+                if (TracerCurrentNode != null)
+                    AddNewStatement(typeof(EmptyLineStatement), InputToken, YangAddingOption.ChildAndStatusless);
+            }
 
             ///NODE END 
             else if (InputToken.TokenTypeSpecialInfo == TokenTypes.NodeEndingBracket)
