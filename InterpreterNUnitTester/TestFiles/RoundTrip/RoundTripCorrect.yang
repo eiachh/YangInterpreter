@@ -1,0 +1,97 @@
+module RoundTripTest {
+	yang-version 1;
+	namespace
+		"urn:example:round-trip";
+
+	prefix rt;
+
+	import yang-interpreter { prefix "yani"; }
+
+	organization "Test Organization";
+
+	contact "test@example.com";
+
+	description "A module for testing parse-write-reparse round-trip";
+
+	reference "RFC0000";
+
+	revision 2025-01-15 {
+		description "Initial revision for round-trip testing.";
+		reference "Internal reference";
+	}
+
+	typedef percentage {
+		type int32 {
+			range "0..100";
+		}
+		description "A percentage value";
+	}
+
+	container system {
+		description "Main system container";
+
+		leaf hostname {
+			type string;
+			description "The system hostname";
+			mandatory "true";
+		}
+
+		leaf-list dns-server {
+			type string;
+			description "DNS server addresses";
+			ordered-by user;
+			min-elements '1';
+			max-elements "3";
+		}
+
+		container logging {
+			leaf enabled {
+				type boolean;
+				default "true";
+			}
+
+			leaf level {
+				type enumeration {
+					enum error;
+					enum warning;
+					enum info {
+						value 3;
+						description "Informational messages";
+					}
+				}
+			}
+		}
+
+		list interface {
+			key "name";
+
+			leaf name {
+				type string;
+			}
+
+			leaf mtu {
+				type int32;
+				default "1500";
+			}
+
+			leaf status {
+				type enumeration {
+					enum up;
+					enum down;
+				}
+				config "false";
+			}
+		}
+	}
+
+	grouping address-group {
+		leaf address {
+			type string;
+		}
+		leaf mask {
+			type string;
+		}
+	}
+
+	uses address-group;
+}

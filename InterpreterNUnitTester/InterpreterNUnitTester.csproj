@@ -332,6 +332,9 @@
     <None Update="TestFiles\Comments\CommentInsideQuotesPreserved.yang">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestFiles\RoundTrip\RoundTripCorrect.yang">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>
