@@ -1,4 +1,5 @@
 // File header comment for round-trip testing
+// Second header comment line
 module RoundTripTest {
 	yang-version 1;
 	namespace

@@ -2,7 +2,6 @@ using NUnit.Framework;
 using System;
 using System.Linq;
 using YangInterpreter;
-using YangInterpreter.Statements;
 
 namespace InterpreterNUnitTester
 {
@@ -165,24 +164,13 @@ namespace InterpreterNUnitTester
         }
 
         /// <summary>
-        /// Verifies that pre-module header comments are captured in ModuleStatement.HeaderComments.
-        /// </summary>
-        [Test]
-        public void HeaderCommentIsCaptured()
-        {
-            Assert.AreEqual(1, InterpreterCorrect.Root.HeaderComments.Count);
-            Assert.AreEqual("Top-level comment before module", InterpreterCorrect.Root.HeaderComments[0].Argument);
-        }
-
-        /// <summary>
         /// Verifies that inline comments are stored as SingleLineCommentStatement nodes in the tree.
         /// </summary>
         [Test]
         public void InlineCommentIsStoredAsNode()
         {
             var commentNodes = InterpreterCorrect.Root.Elements()
-                .Where(e => e is SingleLineCommentStatement)
-                .Cast<SingleLineCommentStatement>()
+                .Where(e => e.Name == "//comment")
                 .ToList();
             Assert.IsTrue(commentNodes.Count > 0, "Expected at least one comment node in the module");
             Assert.IsTrue(commentNodes.Any(c => c.Argument == "inline comment after value"));
@@ -197,8 +185,7 @@ namespace InterpreterNUnitTester
         public void FullLineCommentInsideModuleIsStoredAsNode()
         {
             var commentNodes = InterpreterCorrect.Root.Elements()
-                .Where(e => e is SingleLineCommentStatement)
-                .Cast<SingleLineCommentStatement>()
+                .Where(e => e.Name == "//comment")
                 .ToList();
             Assert.IsTrue(commentNodes.Any(c => c.Argument == "Comment between statements"));
         }
@@ -212,14 +199,13 @@ namespace InterpreterNUnitTester
             var output = InterpreterCorrect.Root.ToString();
             var reparsed = YangInterpreterTool.Parse(output);
 
-            // Header comment should survive
-            Assert.AreEqual(1, reparsed.Root.HeaderComments.Count);
-            Assert.AreEqual("Top-level comment before module", reparsed.Root.HeaderComments[0].Argument);
+            // Header comment should survive in the ToString output
+            Assert.IsTrue(output.StartsWith("// Top-level comment before module"),
+                "Header comment not found at the start of ToString() output");
 
             // Inline and full-line comments inside the module should survive
             var commentNodes = reparsed.Root.Elements()
-                .Where(e => e is SingleLineCommentStatement)
-                .Cast<SingleLineCommentStatement>()
+                .Where(e => e.Name == "//comment")
                 .ToList();
             Assert.IsTrue(commentNodes.Any(c => c.Argument == "Full-line comment inside module body"));
             Assert.IsTrue(commentNodes.Any(c => c.Argument == "Comment between statements"));

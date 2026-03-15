@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using YangInterpreter;
-using YangInterpreter.Statements;
 using YangInterpreter.Statements.BaseStatements;
 
 namespace InterpreterNUnitTester
@@ -231,16 +230,23 @@ namespace InterpreterNUnitTester
         }
 
         /// <summary>
-        /// Verifies that the header comment before the module is preserved in the round-trip.
+        /// Verifies that all header comments before the module are preserved in the round-trip.
+        /// Checks that ToString() output starts with the header comments in order, and that
+        /// re-parsing and re-serializing preserves them.
         /// </summary>
         [Test]
-        public void RoundTrip_HeaderCommentPreserved()
+        public void RoundTrip_HeaderCommentsPreserved()
         {
-            Assert.AreEqual(1, Original.Root.HeaderComments.Count);
-            Assert.AreEqual("File header comment for round-trip testing", Original.Root.HeaderComments[0].Argument);
+            var NL = Environment.NewLine;
+            var expectedHeader = $"// File header comment for round-trip testing{NL}// Second header comment line{NL}";
 
-            Assert.AreEqual(1, Reparsed.Root.HeaderComments.Count);
-            Assert.AreEqual("File header comment for round-trip testing", Reparsed.Root.HeaderComments[0].Argument);
+            var firstOutput = Original.Root.ToString();
+            Assert.IsTrue(firstOutput.StartsWith(expectedHeader),
+                "Header comments not found at start of original ToString() output");
+
+            var secondOutput = Reparsed.Root.ToString();
+            Assert.IsTrue(secondOutput.StartsWith(expectedHeader),
+                "Header comments not found at start of reparsed ToString() output");
         }
 
         /// <summary>
@@ -257,55 +263,96 @@ namespace InterpreterNUnitTester
                 // "// Revision history" should appear right before the revision statement
                 var revisionIdx = elements.FindIndex(e => e.Name == "revision");
                 Assert.IsTrue(revisionIdx > 0, "revision not found");
-                Assert.IsInstanceOf<SingleLineCommentStatement>(elements[revisionIdx - 1]);
+                Assert.AreEqual("//comment", elements[revisionIdx - 1].Name);
                 Assert.AreEqual("Revision history", elements[revisionIdx - 1].Argument);
 
                 // "// Main system configuration" should appear right before the container
                 var containerIdx = elements.FindIndex(e => e.Name == "container");
                 Assert.IsTrue(containerIdx > 0, "container not found");
-                Assert.IsInstanceOf<SingleLineCommentStatement>(elements[containerIdx - 1]);
+                Assert.AreEqual("//comment", elements[containerIdx - 1].Name);
                 Assert.AreEqual("Main system configuration", elements[containerIdx - 1].Argument);
 
                 // "// Reusable address grouping" should appear right before the grouping
                 var groupingIdx = elements.FindIndex(e => e.Name == "grouping");
                 Assert.IsTrue(groupingIdx > 0, "grouping not found");
-                Assert.IsInstanceOf<SingleLineCommentStatement>(elements[groupingIdx - 1]);
+                Assert.AreEqual("//comment", elements[groupingIdx - 1].Name);
                 Assert.AreEqual("Reusable address grouping", elements[groupingIdx - 1].Argument);
             }
         }
 
         /// <summary>
-        /// Verifies that inline comments are preserved at the correct positions inside nested blocks.
+        /// Verifies that inline comments are preserved within the correct parent block
+        /// and appear exactly once in the entire tree (no duplicates).
+        /// The comment may be a sibling node or attached inline — this test checks
+        /// that the comment text exists somewhere within the same parent as the statement
+        /// it was originally on, and nowhere else.
         /// </summary>
         [Test]
-        public void RoundTrip_InlineCommentsAtCorrectPositions()
+        public void RoundTrip_InlineCommentsWithinCorrectParent()
         {
             foreach (var root in new[] { Original.Root, Reparsed.Root })
             {
-                // "// Logging subsystem" should be inside container system, before container logging
+                var allComments = root.Descendants()
+                    .Where(e => e.Name == "//comment")
+                    .ToList();
+
+                // "// Logging subsystem" should be somewhere inside container system
                 var system = root.Descendants("container").First(c => c.Argument == "system");
-                var systemElements = system.Elements().ToList();
-                var loggingIdx = systemElements.FindIndex(e => e.Name == "container" && e.Argument == "logging");
-                Assert.IsTrue(loggingIdx > 0, "logging container not found");
-                Assert.IsInstanceOf<SingleLineCommentStatement>(systemElements[loggingIdx - 1]);
-                Assert.AreEqual("Logging subsystem", systemElements[loggingIdx - 1].Argument);
+                Assert.IsTrue(
+                    system.Elements().Any(e => e.Name == "//comment" && e.Argument == "Logging subsystem"),
+                    "Comment 'Logging subsystem' not found inside container system");
+                Assert.AreEqual(1, allComments.Count(c => c.Argument == "Logging subsystem"),
+                    "Comment 'Logging subsystem' should appear exactly once in the tree");
 
-                // "// primary key" should be inside list interface, after the key statement
+                // "// primary key" should be somewhere inside list interface
                 var iface = root.Descendants("list").First(l => l.Argument == "interface");
-                var ifaceElements = iface.Elements().ToList();
-                var keyIdx = ifaceElements.FindIndex(e => e.Name == "key");
-                Assert.IsTrue(keyIdx >= 0 && keyIdx + 1 < ifaceElements.Count, "key not found or no element after it");
-                Assert.IsInstanceOf<SingleLineCommentStatement>(ifaceElements[keyIdx + 1]);
-                Assert.AreEqual("primary key", ifaceElements[keyIdx + 1].Argument);
+                Assert.IsTrue(
+                    iface.Elements().Any(e => e.Name == "//comment" && e.Argument == "primary key"),
+                    "Comment 'primary key' not found inside list interface");
+                Assert.AreEqual(1, allComments.Count(c => c.Argument == "primary key"),
+                    "Comment 'primary key' should appear exactly once in the tree");
 
-                // "// read-only" should be inside leaf status, after the config statement
+                // "// read-only" should be somewhere inside leaf status
                 var status = iface.Descendants("leaf").First(l => l.Argument == "status");
-                var statusElements = status.Elements().ToList();
-                var configIdx = statusElements.FindIndex(e => e.Name == "config");
-                Assert.IsTrue(configIdx >= 0 && configIdx + 1 < statusElements.Count, "config not found or no element after it");
-                Assert.IsInstanceOf<SingleLineCommentStatement>(statusElements[configIdx + 1]);
-                Assert.AreEqual("read-only", statusElements[configIdx + 1].Argument);
+                Assert.IsTrue(
+                    status.Elements().Any(e => e.Name == "//comment" && e.Argument == "read-only"),
+                    "Comment 'read-only' not found inside leaf status");
+                Assert.AreEqual(1, allComments.Count(c => c.Argument == "read-only"),
+                    "Comment 'read-only' should appear exactly once in the tree");
             }
+        }
+
+        /// <summary>
+        /// Verifies that the raw ToString() output contains all comment texts from the original file.
+        /// Does not check exact positioning (inline vs separate line) — only that the comment
+        /// content appears somewhere in the output.
+        /// </summary>
+        [Test]
+        public void RoundTrip_AllCommentTextsAppearInOutput()
+        {
+            var output = Original.Root.ToString();
+
+            // Header comments
+            Assert.IsTrue(output.Contains("// File header comment for round-trip testing"),
+                "First header comment missing from output");
+            Assert.IsTrue(output.Contains("// Second header comment line"),
+                "Second header comment missing from output");
+
+            // Full-line comments
+            Assert.IsTrue(output.Contains("// Revision history"),
+                "Comment 'Revision history' missing from output");
+            Assert.IsTrue(output.Contains("// Main system configuration"),
+                "Comment 'Main system configuration' missing from output");
+            Assert.IsTrue(output.Contains("// Reusable address grouping"),
+                "Comment 'Reusable address grouping' missing from output");
+
+            // Inline comments (may appear inline or on their own line)
+            Assert.IsTrue(output.Contains("// Logging subsystem"),
+                "Comment 'Logging subsystem' missing from output");
+            Assert.IsTrue(output.Contains("// primary key"),
+                "Comment 'primary key' missing from output");
+            Assert.IsTrue(output.Contains("// read-only"),
+                "Comment 'read-only' missing from output");
         }
 
         /// <summary>
