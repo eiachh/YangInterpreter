@@ -136,7 +136,7 @@ namespace InterpreterNUnitTester
         public void NextLineStartNormalQuotedMultilineArgParsedCorrectly()
         {
             var desc = InterpreterCorrect.Root.Descendants("leaf").Where(leaf => leaf.Argument == "normalQuotedNextLineStartMultilineValid").Single().Elements().First();
-            Assert.AreEqual("desc\r\nmiddle\r\nalso desc", desc.Argument);
+            Assert.AreEqual($"desc{Environment.NewLine}middle{Environment.NewLine}also desc", desc.Argument);
         }
 
         /// <summary>
@@ -146,7 +146,7 @@ namespace InterpreterNUnitTester
         public void NextLineStartSingleQuotedMultilineArgParsedCorrectly()
         {
             var desc = InterpreterCorrect.Root.Descendants("leaf").Where(leaf => leaf.Argument == "singleQuotedNextLineStartMultilineValid").Single().Elements().First();
-            Assert.AreEqual("desc\r\nmiddle\r\nalso desc", desc.Argument);
+            Assert.AreEqual($"desc{Environment.NewLine}middle{Environment.NewLine}also desc", desc.Argument);
         }
 
         /// <summary>
@@ -156,7 +156,7 @@ namespace InterpreterNUnitTester
         public void SameLineStartSingleQuotedMultilineArgParsedCorrectly()
         {
             var desc = InterpreterCorrect.Root.Descendants("leaf").Where(leaf => leaf.Argument == "singleQuotedSameLineStartMultilineValid").Single().Elements().First();
-            Assert.AreEqual("desc\r\nmiddle\r\nmiddle2\r\nalso desc", desc.Argument);
+            Assert.AreEqual($"desc{Environment.NewLine}middle{Environment.NewLine}middle2{Environment.NewLine}also desc", desc.Argument);
         }
 
         /// <summary>
@@ -166,7 +166,7 @@ namespace InterpreterNUnitTester
         public void SameLineStartNormalQuotedMultilineArgParsedCorrectly()
         {
             var desc = InterpreterCorrect.Root.Descendants("leaf").Where(leaf => leaf.Argument == "normalQuotedSameLineStartMultilineValid").Single().Elements().First();
-            Assert.AreEqual("desc\r\nmiddle\r\nmiddle2\r\nalso desc", desc.Argument);
+            Assert.AreEqual($"desc{Environment.NewLine}middle{Environment.NewLine}middle2{Environment.NewLine}also desc", desc.Argument);
         }
 
         /// <summary>
@@ -176,7 +176,7 @@ namespace InterpreterNUnitTester
         public void SameLineStartNormalQuotedMultilineConcattedArgParsedCorrectly()
         {
             var desc = InterpreterCorrect.Root.Descendants("leaf").Where(leaf => leaf.Argument == "normalQuotedSameLineStartMultilineConcattedValid").Single().Elements().First();
-            Assert.AreEqual("adesc\r\nmiddle\r\nmiddle2\r\nalso desc", desc.Argument);
+            Assert.AreEqual($"adesc{Environment.NewLine}middle{Environment.NewLine}middle2{Environment.NewLine}also desc", desc.Argument);
         }
 
         /// <summary>
@@ -186,7 +186,7 @@ namespace InterpreterNUnitTester
         public void SameLineStartSingleQuotedMultilineConcattedArgParsedCorrectly()
         {
             var desc = InterpreterCorrect.Root.Descendants("leaf").Where(leaf => leaf.Argument == "singleQuotedSameLineConcattedStartMultilineValid").Single().Elements().First();
-            Assert.AreEqual("adesc\r\nmiddle\r\nmiddle2\r\nalso desc", desc.Argument);
+            Assert.AreEqual($"adesc{Environment.NewLine}middle{Environment.NewLine}middle2{Environment.NewLine}also desc", desc.Argument);
         }
 
         /// <summary>
@@ -196,7 +196,7 @@ namespace InterpreterNUnitTester
         public void NextLineStartSingleQuotedMultilineConcattedArgParsedCorrectly()
         {
             var desc = InterpreterCorrect.Root.Descendants("leaf").Where(leaf => leaf.Argument == "singleQuotedNextLineStartMultilineConcattedValid").Single().Elements().First();
-            Assert.AreEqual("adesc\r\nmiddle\r\nmiddle2\r\nalso desc", desc.Argument);
+            Assert.AreEqual($"adesc{Environment.NewLine}middle{Environment.NewLine}middle2{Environment.NewLine}also desc", desc.Argument);
         }
 
         /// <summary>
@@ -206,7 +206,7 @@ namespace InterpreterNUnitTester
         public void NextLineStartNormalQuotedMultilineConcattedArgParsedCorrectly()
         {
             var desc = InterpreterCorrect.Root.Descendants("leaf").Where(leaf => leaf.Argument == "normalQuotedNextLineStartMultilineConcattedValid").Single().Elements().First();
-            Assert.AreEqual("adesc\r\nmiddle\r\nmiddle2\r\nalso desc", desc.Argument);
+            Assert.AreEqual($"adesc{Environment.NewLine}middle{Environment.NewLine}middle2{Environment.NewLine}also desc", desc.Argument);
         }
 
         /// <summary>

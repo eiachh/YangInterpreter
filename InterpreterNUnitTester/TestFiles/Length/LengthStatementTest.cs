@@ -24,7 +24,7 @@ namespace InterpreterNUnitTester
         [Test]
         public void LengthValueParsedCorrectly()
         {
-            var lengthToString = "length \"2323..5690\"; {\r\n\tdescription\r\n\t\t\"description of \r\n\t\tpattern.\";\r\n\terror-app-tag \"the error app tag\";\r\n\terror-message \"the error message\";\r\n\treference \"the reference\";\r\n}";
+            var lengthToString = $"length \"2323..5690\"; {{{Environment.NewLine}\tdescription{Environment.NewLine}\t\t\"description of {Environment.NewLine}\t\tpattern.\";{Environment.NewLine}\terror-app-tag \"the error app tag\";{Environment.NewLine}\terror-message \"the error message\";{Environment.NewLine}\treference \"the reference\";{Environment.NewLine}}}";
             var length = InterpreterCorrect.Root.Descendants("length").Single();
             Assert.AreEqual("2323..5690", length.Argument);
             Assert.AreEqual(lengthToString, length.ToString());

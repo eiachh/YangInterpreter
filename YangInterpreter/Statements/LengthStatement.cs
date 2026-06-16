@@ -35,7 +35,7 @@ namespace YangInterpreter.Statements
 
         protected override bool IsValidValue(string value)
         {
-            value = value.Replace("\r\n", "").Replace("\n", "");
+            value = value.Replace(Environment.NewLine, "").Replace("\r", "").Replace("\n", "");
             return new Regex("^\\s*(?:(?:[0-9]+|min{1})\\.\\.(?:[0-9]+|max{1}))(?:\\s?\\|\\s?(?:(?:[0-9]+|min{1})\\.\\.(?:[0-9]+|max{1})))*\\s*$").Match(value).Success;
         }
 

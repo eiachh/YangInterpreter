@@ -40,9 +40,9 @@ namespace InterpreterNUnitTester
         public void OrganizationCorrectValueSameLineStart()
         {
             var Org = InterpreterOrganizationSameLineStart.Root.Descendants("organization").Single();
-            Assert.AreEqual("My diplomwork \r\nother line corp", Org.Argument);
+            Assert.AreEqual($"My diplomwork {Environment.NewLine}other line corp", Org.Argument);
             var OrgAsString = Org.ToString();
-            Assert.AreEqual("organization \"My diplomwork \r\n\tother line corp\";",OrgAsString);
+            Assert.AreEqual($"organization \"My diplomwork {Environment.NewLine}\tother line corp\";",OrgAsString);
         }
 
         /// <summary>
@@ -52,8 +52,8 @@ namespace InterpreterNUnitTester
         public void OrganizationCorrectValueNextLineStart()
         {
             var Org = InterpreterOrganizationNextLineStart.Root.Descendants("organization").Single();
-            Assert.AreEqual("My diplomwork \r\nother line corp", Org.Argument);
-            Assert.AreEqual("organization\r\n\t\"My diplomwork \r\n\tother line corp\";",Org.ToString());
+            Assert.AreEqual($"My diplomwork {Environment.NewLine}other line corp", Org.Argument);
+            Assert.AreEqual($"organization{Environment.NewLine}\t\"My diplomwork {Environment.NewLine}\tother line corp\";",Org.ToString());
         }
 
         /// <summary>

@@ -1,4 +1,5 @@
 ﻿using NUnit.Framework;
+using System;
 using System.Linq;
 using YangInterpreter;
 using YangInterpreter.Interpreter;
@@ -12,8 +13,8 @@ namespace InterpreterNUnitTester
         [SetUp]
         public void Setup()
         {
-            InterpreterCorrect = YangInterpreterTool.Parse("module testModul {\r\n leaf testLeaf {\r\n type int8; } }");
-            InterpreterForce = YangInterpreterTool.Parse("module testModul {\r\n yang-version 1.1;\r\n leaf testLeaf {\r\n type int8; } }",InterpreterOption.Force);
+            InterpreterCorrect = YangInterpreterTool.Parse($"module testModul {{{Environment.NewLine} leaf testLeaf {{{Environment.NewLine} type int8; }} }}");
+            InterpreterForce = YangInterpreterTool.Parse($"module testModul {{{Environment.NewLine} yang-version 1.1;{Environment.NewLine} leaf testLeaf {{{Environment.NewLine} type int8; }} }}",InterpreterOption.Force);
         }
 
         /// <summary>
@@ -32,7 +33,7 @@ namespace InterpreterNUnitTester
         [Test]
         public void ParseFunctionWithWrongYangVer()
         {
-            Assert.Throws<InvalidYangVersion>(() => YangInterpreterTool.Parse("module testModul {\r\n yang-version 1.1;\r\n leaf testLeaf {\r\n type int8; } }"));
+            Assert.Throws<InvalidYangVersion>(() => YangInterpreterTool.Parse($"module testModul {{{Environment.NewLine} yang-version 1.1;{Environment.NewLine} leaf testLeaf {{{Environment.NewLine} type int8; }} }}"));
         }
 
         /// <summary>

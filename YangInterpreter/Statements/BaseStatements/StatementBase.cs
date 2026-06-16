@@ -211,8 +211,8 @@ namespace YangInterpreter.Statements.BaseStatements
         {
             var indent = GetIndentation(indentationLevel);
             valueToFix = valueToFix.Replace("\t", "");
-            valueToFix = Regex.Replace(valueToFix, "(?<!\r)\n", "\r\n");
-            valueToFix = valueToFix.Replace("\r\n", "\r\n" + indent);
+            valueToFix = Regex.Replace(valueToFix, "\r\n|\r|\n", Environment.NewLine);
+            valueToFix = valueToFix.Replace(Environment.NewLine, Environment.NewLine + indent);
             return valueToFix;
         }
 

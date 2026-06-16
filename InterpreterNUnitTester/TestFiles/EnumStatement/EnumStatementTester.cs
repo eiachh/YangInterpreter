@@ -83,7 +83,7 @@ namespace InterpreterNUnitTester
             var enumStatementChildless = InterpreterCorrect.Root.Descendants("type").Single().Descendants("enum").Where(statement => statement.Argument == "one").First();
             var enumStatementWithChildren = InterpreterCorrect.Root.Descendants("type").Single().Descendants("enum").Where(statement => statement.Argument == "seven").First();
             Assert.AreEqual("enum one;", enumStatementChildless.ToString());
-            Assert.AreEqual("enum seven {\r\n\tstatus current;\r\n\tvalue 7;\r\n\treference \"Reference of enum seven.\";\r\n\tdescription \"Description of enum seven.\";\r\n}", enumStatementWithChildren.ToString());
+            Assert.AreEqual($"enum seven {{{Environment.NewLine}\tstatus current;{Environment.NewLine}\tvalue 7;{Environment.NewLine}\treference \"Reference of enum seven.\";{Environment.NewLine}\tdescription \"Description of enum seven.\";{Environment.NewLine}}}", enumStatementWithChildren.ToString());
         }
     }
 }
